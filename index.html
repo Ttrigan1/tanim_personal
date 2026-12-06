@@ -528,7 +528,7 @@ img{height:auto}
 <div id="sndw"><button type="button" id="snd" aria-label="Toggle sound" aria-pressed="false"><span>🔇</span><small>&lt;/&gt;</small></button><div class="sndp"><i class="eq"><b></b><b></b><b></b><b></b></i><code>&gt; <span id="sndl">sound.off()</span><u>_</u></code></div></div>
 <canvas id="fx" aria-hidden="true"></canvas>
 <div id="bar"></div><button id="top" aria-label="Back to top">↑</button>
-<nav aria-label="Main"><b>TANIM<i>.</i></b><div><a href="#about">About</a><a href="#journey">Journey</a><a href="#skills">Skills</a><a href="#projects">Projects</a><a href="#achievements">Achievements</a><a href="#creative">Creative</a><a href="#stack">Stack</a><a href="#thoughts">Thoughts</a><a href="#resume" id="navresume" hidden>Resume</a><a href="#contact">Contact</a></div></nav>
+<nav aria-label="Main"><b>TANIM<i>.</i></b><div><a href="#about">About</a><a href="#journey">Journey</a><a href="#skills">Skills</a><a href="#projects">Projects</a><a href="#achievements">Achievements</a><a href="#creative">Creative</a><a href="#gallery">Gallery</a><a href="#videos">Videos</a><a href="#stack">Stack</a><a href="#thoughts">Thoughts</a><a href="#resume" id="navresume" hidden>Resume</a><a href="#contact">Contact</a></div></nav>
 <main id="main">
 <section class="hero" id="home">
   <div>
@@ -793,6 +793,8 @@ const fr=$("#frame");fr.onpointermove=e=>{const b=fr.getBoundingClientRect();fr.
  go();
 })();
 })();
+
+(function(){document.querySelectorAll('nav a[href="#gallery"],nav a[href="#videos"]').forEach(a=>a.addEventListener("click",()=>{const b=document.querySelector('.flt [data-f="all"]');if(b&&document.querySelector(a.hash).hidden)b.click()}))})();
 </script>
 <script id="v6">
 (function(){
