@@ -512,6 +512,9 @@ footer.ft{max-width:1100px;padding:44px 16px 30px;text-align:left;color:var(--m)
 html.js .rv{will-change:opacity,transform}
 #sndw{pointer-events:none}#snd{pointer-events:auto}
 footer.ft{padding-bottom:96px}
+/* keep photo proportions when width/height attributes are present */
+img{height:auto}
+.frame img{width:100%}
 
 </style>
 </head>
@@ -585,7 +588,6 @@ footer.ft{padding-bottom:96px}
 <div class="ct">
  <div class="glass"><h3>Let's connect</h3><p>Find me on social media or send a message.</p>
   <div class="soc" id="soc"></div>
-  <a class="mini mail" id="mail" hidden></a>
  </div>
  <div class="glass"><h3>Send a message</h3>
   <form id="cf" novalidate>
@@ -685,7 +687,6 @@ const SOC=["facebook","instagram","whatsapp","snapchat"];
 const NM={facebook:"Facebook",instagram:"Instagram",whatsapp:"WhatsApp",snapchat:"Snapchat"};
 const socHtml=()=>SOC.map(k=>`<a class="si" role="button" tabindex="0" data-k="${k}" data-n="${NM[k]}" aria-label="${NM[k]}">${ic(k)}</a>`).join("")+(SITE.github?`<a class="si" href="${esc(SITE.github)}" target="_blank" rel="noopener" aria-label="GitHub">${ic("github")}</a>`:"");
 $("#soc").innerHTML=socHtml();$("#fsoc").innerHTML=socHtml();
-if(SITE.email){const m=$("#mail");m.hidden=false;m.href="mailto:"+SITE.email;m.innerHTML=ic("mail")+esc(SITE.email)}
 if(SITE.resume){$("#resume").hidden=false;$("#navresume").hidden=false;$("#rlink").href=SITE.resume}
 
 /* journey */
@@ -726,6 +727,13 @@ function check(id){const el=$("#"+id),m=rules[id](el.value);$("#e-"+id).textCont
 Object.keys(rules).forEach(id=>$("#"+id).addEventListener("blur",()=>check(id)));
 Object.keys(rules).forEach(id=>$("#"+id).addEventListener("input",()=>{if($("#"+id).getAttribute("aria-invalid")==="true")check(id)}));
 function status(t,c){fs.textContent=t;fs.className="fs "+(c||"")}
+async function fallback(d){
+ const txt="Hi Tanim, I'm "+d.name+" ("+d.email+"). "+d.message;
+  let copied=false;try{await navigator.clipboard.writeText(txt);copied=true}catch(_){}
+  status(copied?"Message copied. Pick where to send it:":"Please choose where to send your message:","ok");
+  via.hidden=false;via.innerHTML=["facebook","instagram","snapchat"].map(k=>`<a class="mini" role="button" tabindex="0" data-k="${k}" data-n="${NM[k]}">${ic(k)}${NM[k]}</a>`).join("");
+  window.bindK(via);
+}
 f.addEventListener("submit",async e=>{
  e.preventDefault();via.hidden=true;
  const bad=Object.keys(rules).filter(id=>!check(id));
@@ -738,15 +746,11 @@ f.addEventListener("submit",async e=>{
   try{const r=await fetch(ep,{method:"POST",headers:{"Accept":"application/json","Content-Type":"application/json"},body:JSON.stringify({...d,_subject:"New message from "+d.name+" (portfolio)",_template:"table"})});
    let j={};try{j=await r.json()}catch(_){}
    if(!r.ok||j.success==="false"||j.success===false)throw 0;f.reset();$("#cc").textContent="0";status("Thank you! Your message has been sent.","ok")}
-  catch(_){status("Could not send right now. You can email me directly:","bad");if(SITE.email){via.hidden=false;via.innerHTML=`<a class="mini red" href="mailto:${esc(SITE.email)}?subject=${encodeURIComponent("Message from "+d.name)}&body=${encodeURIComponent(d.message+"\n\n"+d.name+" ("+d.email+")")}">${ic("mail")}Open email app</a>`}}
+  catch(_){btn.disabled=false;return fallback(d)}
   btn.disabled=false;return;
  }
- if(SITE.email){location.href="mailto:"+SITE.email+"?subject="+encodeURIComponent("Message from "+d.name)+"&body="+encodeURIComponent(d.message+"\n\n"+d.name+" ("+d.email+")");status("Your email app is opening. Please press send there.","ok");return}
- const txt="Hi Tanim, I'm "+d.name+" ("+d.email+"). "+d.message;
- let copied=false;try{await navigator.clipboard.writeText(txt);copied=true}catch(_){}
- status(copied?"Message copied. Pick where to send it:":"Please choose where to send your message:","ok");
- via.hidden=false;via.innerHTML=["facebook","instagram","snapchat"].map(k=>`<a class="mini" role="button" tabindex="0" data-k="${k}" data-n="${NM[k]}">${ic(k)}${NM[k]}</a>`).join("");
- window.bindK(via);
+ return fallback(d);
+
 });
 
 /* premium effects */
